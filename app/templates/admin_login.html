@@ -1,0 +1,28 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Login | Eventify{% endblock %}
+
+{% block content %}
+    <section class="admin-login-card">
+        <span class="section-eyebrow">EVENTIFY MANAGEMENT</span>
+        <h1>Welcome back<span>.</span></h1>
+        <p>Sign in to manage your events and bookings.</p>
+
+        {% if error %}
+            <div class="form-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" class="event-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-field">
+                <label for="username">Admin username</label>
+                <input id="username" name="username" type="text" autocomplete="username" required>
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="hero__button">Sign in</button>
+        </form>
+    </section>
+{% endblock %}

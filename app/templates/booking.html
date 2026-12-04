@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book {{ event["title"] }} | Eventify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="form-card">
+            <a class="back-link" href="{{ url_for('main.event_details', event_id=event['id']) }}">← Back to Event Details</a>
+            <span class="hero__badge">Reserve your spot</span>
+            <h1>Book {{ event["title"] }}</h1>
+            <div class="booking-summary">
+                <strong>{{ event["event_date"] }} at {{ event["event_time"] }}</strong><br>
+                {{ event["location"] }} ·
+                {% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}
+            </div>
+
+            {% if error %}
+                <div class="form-error" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" class="event-form">
+                <div class="form-field">
+                    <label for="name">Full name</label>
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        maxlength="100"
+                        autocomplete="name"
+                        value="{{ form_data.name }}"
+                        {% if customer %}readonly aria-readonly="true"{% endif %}
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="email">Email address</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        maxlength="254"
+                        autocomplete="email"
+                        value="{{ form_data.email }}"
+                        {% if customer %}readonly aria-readonly="true"{% endif %}
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="phone">Phone number</label>
+                    <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        maxlength="30"
+                        autocomplete="tel"
+                        value="{{ form_data.phone }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="hero__button">Confirm Booking</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

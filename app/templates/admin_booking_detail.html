@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Booking #{{ booking["id"] }} | Eventify Admin{% endblock %}
+
+{% block content %}
+    <section class="admin-welcome">
+        <div>
+            <span class="section-eyebrow">BOOKING DETAILS</span>
+            <h1>Booking <span>#{{ booking["id"] }}.</span></h1>
+            <p>Customer and event information for this reservation.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('admin.bookings') }}">← Back to bookings</a>
+    </section>
+
+    <section class="admin-panel admin-detail-panel">
+        <div class="admin-detail-section">
+            <span class="section-eyebrow">CUSTOMER</span>
+            <h2>{{ booking["name"] }}</h2>
+            <dl class="admin-detail-grid">
+                <div><dt>Email</dt><dd><a href="mailto:{{ booking['email'] }}">{{ booking["email"] }}</a></dd></div>
+                <div><dt>Phone</dt><dd><a href="tel:{{ booking['phone'] }}">{{ booking["phone"] }}</a></dd></div>
+                <div><dt>Booked on</dt><dd>{{ booking["created_at"] }}</dd></div>
+            </dl>
+        </div>
+        <div class="admin-detail-section">
+            <span class="section-eyebrow">EVENT</span>
+            <h2>{{ booking["event_name"] }}</h2>
+            <dl class="admin-detail-grid">
+                <div><dt>Date &amp; time</dt><dd>{{ booking["event_date"] }} at {{ booking["event_time"] }}</dd></div>
+                <div><dt>Venue</dt><dd>{{ booking["location"] }}</dd></div>
+                <div><dt>Ticket price at booking</dt><dd>{% if booking["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(booking["ticket_price"]|float) }}{% endif %}</dd></div>
+            </dl>
+            <a class="text-link" href="{{ url_for('main.event_details', event_id=booking['event_id']) }}">Open public event page <span aria-hidden="true">↗</span></a>
+            <form method="post" action="{{ url_for('admin.remove_booking', booking_id=booking['id']) }}" onsubmit="return confirm('Delete this booking and invalidate its ticket? This cannot be undone.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="admin-action-link admin-action-link--danger" type="submit">Delete booking</button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

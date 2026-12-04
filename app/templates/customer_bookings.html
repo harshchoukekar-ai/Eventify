@@ -1,0 +1,50 @@
+{% extends "customer_base.html" %}
+
+{% block title %}My bookings | Eventify{% endblock %}
+
+{% block content %}
+    <section class="customer-bookings">
+        <div class="customer-bookings__heading">
+            <div>
+                <span class="section-eyebrow">YOUR PLANS, ALL IN ONE PLACE</span>
+                <h1>My bookings<span>.</span></h1>
+                <p>Hi {{ customer["name"] }}, here are the events you’ve booked with this account.</p>
+            </div>
+            <a class="hero__button customer-bookings__browse" href="{{ url_for('main.home') }}#events">
+                Browse events
+            </a>
+        </div>
+
+        {% if bookings %}
+            <div class="customer-bookings__list">
+                {% for booking in bookings %}
+                    <article class="customer-booking-card">
+                        <div class="customer-booking-card__top">
+                            <span class="customer-booking-card__id">BOOKING #{{ booking["id"] }}</span>
+                            {% if booking["redeemed_at"] %}
+                                <span class="customer-booking-card__status customer-booking-card__status--used">Checked in</span>
+                            {% else %}
+                                <span class="customer-booking-card__status">Booked</span>
+                            {% endif %}
+                        </div>
+                        <h2>{{ booking["event_name"] }}</h2>
+                        <dl class="customer-booking-card__facts">
+                            <div><dt>Date &amp; time</dt><dd>{{ booking["event_date"] }} at {{ booking["event_time"] }}</dd></div>
+                            <div><dt>Venue</dt><dd>{{ booking["location"] }}</dd></div>
+                            <div><dt>Ticket price</dt><dd>{% if booking["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(booking["ticket_price"]|float) }}{% endif %}</dd></div>
+                        </dl>
+                        <a class="text-link" href="{{ url_for('main.event_details', event_id=booking['event_id']) }}">
+                            Event details <span aria-hidden="true">↗</span>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state customer-bookings__empty">
+                <h2>No bookings yet</h2>
+                <p>When you book an event while signed in, it will appear here.</p>
+                <a class="text-link" href="{{ url_for('main.home') }}#events">Find your next event <span aria-hidden="true">↗</span></a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

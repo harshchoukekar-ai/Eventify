@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed | Eventify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="form-card booking-confirmation">
+            <span class="booking-confirmation__mark" aria-hidden="true">✓</span>
+            <span class="hero__badge">Booking confirmed</span>
+            <h1>You’re on the list, {{ name }}!</h1>
+            <p>Your spot for <strong>{{ event["title"] }}</strong> is booked.</p>
+            <div class="booking-summary">
+                <strong>Booking #{{ booking_id }}</strong><br>
+                {{ event["event_date"] }} at {{ event["event_time"] }}<br>
+                {{ event["location"] }} ·
+                {% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}
+            </div>
+            <a class="hero__button" href="{{ url_for('main.home') }}">Back to Eventify</a>
+        </section>
+    </main>
+</body>
+</html>

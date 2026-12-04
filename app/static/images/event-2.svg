@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
+  <defs>
+    <linearGradient id="stage" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7662a7"/>
+      <stop offset="1" stop-color="#ec9a82"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="440" fill="url(#stage)"/>
+  <circle cx="399" cy="164" r="112" fill="#ffc47e" opacity=".28"/>
+  <circle cx="399" cy="164" r="76" fill="#ffd89a" opacity=".58"/>
+  <path d="M0 297 106 238l83 63 120-116 105 113 113-92 98 99 90-70 85 61v144H0Z" fill="#493e67"/>
+  <path d="M0 362c84-44 133-13 195 0s123 23 205-7 147-34 229-5 116 21 171-9v99H0Z" fill="#332f50"/>
+  <g fill="#28273d">
+    <circle cx="129" cy="313" r="17"/><path d="M115 331h28l16 68h-60Z"/>
+    <circle cx="242" cy="331" r="13"/><path d="M231 345h22l14 55h-50Z"/>
+    <circle cx="526" cy="324" r="16"/><path d="M513 341h26l14 59h-54Z"/>
+    <circle cx="670" cy="335" r="14"/><path d="M658 350h24l13 51h-50Z"/>
+  </g>
+  <path d="m335 211 64-96 65 96" fill="none" stroke="#fff1d2" stroke-width="5" opacity=".8"/>
+</svg>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event["title"] }} | Eventify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="form-card event-details-card">
+            <a class="back-link" href="{{ url_for('main.home') }}">← Back to Events</a>
+            <img
+                class="event-details__image"
+                src="{{ event['image_url'] or url_for('static', filename='images/event-1.svg') }}"
+                data-fallback="{{ url_for('static', filename='images/event-1.svg') }}"
+                alt="{{ event['title'] }}"
+            >
+            <span class="hero__badge">Event Details</span>
+            <h1>{{ event["title"] }}</h1>
+            <p class="event-details__description">{{ event["description"] }}</p>
+
+            <div class="event-details__facts">
+                <div class="event-details__fact">
+                    <strong>Date</strong>
+                    <span>{{ event["event_date"] }}</span>
+                </div>
+                <div class="event-details__fact">
+                    <strong>Time</strong>
+                    <span>{{ event["event_time"] }}</span>
+                </div>
+                <div class="event-details__fact">
+                    <strong>Venue</strong>
+                    <span>{{ event["location"] }}</span>
+                </div>
+                <div class="event-details__fact">
+                    <strong>Ticket price</strong>
+                    <span>{% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}</span>
+                </div>
+            </div>
+
+            <a class="hero__button" href="{{ url_for('main.book_event', event_id=event['id']) }}">
+                Book Now
+            </a>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/events.js') }}" defer></script>
+</body>
+</html>

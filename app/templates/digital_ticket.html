@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your Eventify digital event ticket.">
+    <title>Your E-Ticket | Eventify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="ticket-body">
+    <header class="ticket-header">
+        <a class="brand" href="{{ url_for('main.home') }}">
+            <span class="brand__icon" aria-hidden="true">E</span>
+            Eventify
+        </a>
+        <span class="ticket-header__note">YOUR GOOD DAY, LOCKED IN</span>
+    </header>
+
+    <main class="ticket-page">
+        <section class="ticket-confirmed">
+            <span class="ticket-confirmed__mark" aria-hidden="true">✓</span>
+            <div>
+                <span class="section-eyebrow">Booking confirmed</span>
+                <h1>You’re on the list, {{ ticket["name"] }}.</h1>
+                <p>Your ticket is ready. Keep the QR code handy for event check-in.</p>
+            </div>
+        </section>
+
+        <article class="digital-ticket">
+            <div class="digital-ticket__details">
+                <span class="section-eyebrow">EVENTIFY E-TICKET</span>
+                <h2>{{ ticket["event_name"] }}</h2>
+                <p class="digital-ticket__date">{{ ticket["event_date"] }} <span aria-hidden="true">·</span> {{ ticket["event_time"] }}</p>
+
+                <dl class="digital-ticket__facts">
+                    <div>
+                        <dt>Attendee</dt>
+                        <dd>{{ ticket["name"] }}</dd>
+                    </div>
+                    <div>
+                        <dt>Venue</dt>
+                        <dd>{{ ticket["location"] }}</dd>
+                    </div>
+                    <div>
+                        <dt>Ticket price</dt>
+                        <dd>{% if ticket["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(ticket["ticket_price"]|float) }}{% endif %}</dd>
+                    </div>
+                    <div>
+                        <dt>Booking ID</dt>
+                        <dd>#{{ ticket["booking_id"] }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="digital-ticket__qr-panel">
+                <div class="digital-ticket__qr-frame">
+                    <img src="data:image/png;base64,{{ qr_data }}" alt="Unique QR code for booking {{ ticket['booking_id'] }}">
+                </div>
+                <span>Show this code at the door</span>
+                <small>One-time entry · Keep your ticket private</small>
+            </div>
+        </article>
+
+        <div class="ticket-actions">
+            <a class="ticket-download" href="{{ url_for('main.download_ticket_pdf', ticket_code=ticket_code) }}">
+                Download ticket as PDF <span aria-hidden="true">↓</span>
+            </a>
+            <a class="ticket-back-link" href="{{ url_for('main.home') }}">Back to Eventify</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Bookings | Eventify Admin{% endblock %}
+
+{% block content %}
+    <section class="admin-welcome">
+        <div>
+            <span class="section-eyebrow">PEOPLE COMING TOGETHER</span>
+            <h1>Bookings<span>.</span></h1>
+            <p>Search bookings by customer name or event.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a>
+    </section>
+
+    <section class="admin-panel">
+        <form class="admin-search" method="get" action="{{ url_for('admin.bookings') }}">
+            <label class="search-box" for="booking-search">
+                <span class="search-box__icon" aria-hidden="true">⌕</span>
+                <input id="booking-search" name="q" type="search" value="{{ search }}" placeholder="Search customer name or event..." autocomplete="off">
+                <button class="admin-search__button" type="submit">Search</button>
+            </label>
+        </form>
+
+        {% if bookings %}
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Event</th>
+                            <th>Event date</th>
+                            <th>Ticket price</th>
+                            <th>Details</th>
+                            <th>Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td><span class="booking-id">#{{ booking["id"] }}</span></td>
+                                <td>
+                                    <strong>{{ booking["name"] }}</strong>
+                                    <span class="admin-table__sub">{{ booking["email"] }}</span>
+                                </td>
+                                <td>{{ booking["phone"] }}</td>
+                                <td>{{ booking["event_name"] }}</td>
+                                <td>{{ booking["event_date"] }}</td>
+                                <td>{% if booking["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(booking["ticket_price"]|float) }}{% endif %}</td>
+                                <td><a class="admin-action-link" href="{{ url_for('admin.booking_details', booking_id=booking['id']) }}">View</a></td>
+                                <td>
+                                    <form method="post" action="{{ url_for('admin.remove_booking', booking_id=booking['id']) }}" onsubmit="return confirm('Delete this booking and invalidate its ticket? This cannot be undone.');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="admin-action-link admin-action-link--danger" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No bookings found</h3>
+                <p>{% if search %}Try another customer or event name.{% else %}Customer bookings will appear here.{% endif %}</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

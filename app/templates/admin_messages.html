@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Contact messages | Eventify Admin{% endblock %}
+
+{% block content %}
+    <section class="admin-welcome">
+        <div>
+            <span class="section-eyebrow">NOTES FROM YOUR COMMUNITY</span>
+            <h1>Messages<span>.</span></h1>
+            <p>Contact form submissions, newest first.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a>
+    </section>
+
+    {% if messages %}
+        <section class="admin-message-list" aria-label="Contact form messages">
+            {% for message in messages %}
+                <article class="admin-panel admin-message">
+                    <div class="admin-message__heading">
+                        <div>
+                            <span class="section-eyebrow">{{ message["created_at"] }}</span>
+                            <h2>{{ message["subject"] }}</h2>
+                        </div>
+                        <span class="admin-message__number">#{{ message["id"] }}</span>
+                    </div>
+                    <div class="admin-message__sender">
+                        <strong>{{ message["full_name"] }}</strong>
+                        <a href="mailto:{{ message['email'] }}">{{ message["email"] }}</a>
+                    </div>
+                    <p class="admin-message__body">{{ message["message"] }}</p>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="admin-panel empty-state">
+            <h3>No messages yet</h3>
+            <p>Contact form submissions will appear here.</p>
+        </section>
+    {% endif %}
+{% endblock %}

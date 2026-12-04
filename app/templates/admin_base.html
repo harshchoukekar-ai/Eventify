@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Eventify Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-page">
+    <header class="admin-header">
+        <a class="brand" href="{{ url_for('admin.dashboard') }}">
+            <span class="brand__icon" aria-hidden="true">E</span>
+            Eventify <span class="admin-header__label">ADMIN</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.bookings') }}">Bookings</a>
+            <a href="{{ url_for('admin.contact_messages') }}">Messages</a>
+            <a href="{{ url_for('main.home') }}">View website</a>
+            {% if session.get("admin_authenticated") %}
+                <form method="post" action="{{ url_for('admin.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="admin-nav__logout" type="submit">Log out</button>
+                </form>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="admin-main">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

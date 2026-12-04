@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
+  <defs>
+    <linearGradient id="garden" x1="0" y1="0" x2="0.9" y2="1">
+      <stop stop-color="#d8e6c6"/>
+      <stop offset="1" stop-color="#efc7a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="440" fill="url(#garden)"/>
+  <circle cx="620" cy="94" r="48" fill="#fff0bd"/>
+  <path d="M0 283c132-39 190 6 300-22s197-16 291 15 133 7 209-12v176H0Z" fill="#91aa7c"/>
+  <path d="M0 340c124-31 216-22 319 10s185 25 276-2 146-24 205-9v101H0Z" fill="#68896d"/>
+  <path d="M243 289h315v100H243Z" fill="#f3e7d4"/>
+  <path d="M222 297h357l-47-72H267Z" fill="#bd7863"/>
+  <path d="M276 317h90v72h-90Z" fill="#a2c2bd"/>
+  <path d="M386 317h139v72H386Z" fill="#fff7e9"/>
+  <path d="M0 395h800v45H0Z" fill="#557359"/>
+  <g fill="#f3c17b">
+    <circle cx="118" cy="320" r="8"/><circle cx="160" cy="354" r="7"/><circle cx="683" cy="331" r="9"/><circle cx="725" cy="367" r="7"/>
+  </g>
+  <g fill="#e69b87">
+    <circle cx="87" cy="365" r="7"/><circle cx="647" cy="380" r="8"/><circle cx="196" cy="394" r="6"/>
+  </g>
+</svg>

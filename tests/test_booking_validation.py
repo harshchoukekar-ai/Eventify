@@ -1,0 +1,50 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from app import create_app
+from app.database import get_db, init_db
+
+
+class BookingValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.app = create_app()
+        self.app.config.update(
+            TESTING=True,
+            DATABASE=str(Path(self.temp_dir.name) / "eventify-test.sqlite3"),
+        )
+        init_db(self.app)
+
+        with self.app.app_context():
+            db = get_db()
+            db.execute(
+                "INSERT INTO events "
+                "(title, description, event_date, location) "
+                "VALUES (?, ?, ?, ?)",
+                ("Test Event", "A test event", "2027-01-01", "Test Venue"),
+            )
+            db.commit()
+
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_one_letter_name_is_rejected_before_email_validation(self):
+        response = self.client.post(
+            "/events/1/book",
+            data={
+                "name": "A",
+                "email": "not-an-email",
+                "phone": "123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"valid name", response.data)
+        self.assertNotIn(b"valid email address", response.data)
+
+
+if __name__ == "__main__":
+    unittest.main()
