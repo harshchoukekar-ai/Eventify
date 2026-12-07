@@ -1,6 +1,6 @@
 """Database model helpers."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from .database import get_db
 from .tickets import create_ticket_code
@@ -255,6 +255,33 @@ def get_monthly_booking_analytics(month_count=6):
             "height": max(5, round(count / largest_count * 100)) if largest_count else 5,
         }
         for month, count in zip(months, counts)
+    ]
+
+
+def get_weekly_booking_analytics():
+    """Return booking totals for each day in the current Monday-to-Sunday week."""
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    week_days = [week_start + timedelta(days=offset) for offset in range(7)]
+    week_end = week_start + timedelta(days=7)
+
+    rows = get_db().execute(
+        "SELECT substr(created_at, 1, 10) AS booking_day, COUNT(*) AS booking_count "
+        "FROM bookings WHERE created_at >= ? AND created_at < ? "
+        "GROUP BY booking_day",
+        (week_start.isoformat(), week_end.isoformat()),
+    ).fetchall()
+    booking_counts = {row["booking_day"]: row["booking_count"] for row in rows}
+    counts = [booking_counts.get(day.isoformat(), 0) for day in week_days]
+    largest_count = max(counts, default=0)
+
+    return [
+        {
+            "label": day.strftime("%a"),
+            "count": count,
+            "height": max(5, round(count / largest_count * 100)) if largest_count else 5,
+        }
+        for day, count in zip(week_days, counts)
     ]
 
 

@@ -3,6 +3,7 @@ import re
 import secrets
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,6 +11,7 @@ from werkzeug.security import generate_password_hash
 
 from app import create_app
 from app.database import get_db, init_db
+from app.models import get_weekly_booking_analytics
 
 
 class AdminDashboardTests(unittest.TestCase):
@@ -239,12 +241,27 @@ class AdminDashboardTests(unittest.TestCase):
         )
         self.assertIn(b"Booking activity", dashboard.data)
         self.assertIn(b"aria-label=\"Bookings by month", dashboard.data)
+        self.assertIn(b"aria-label=\"Bookings by day for the current week\"", dashboard.data)
 
         messages = self.client.get("/admin/messages")
         self.assertEqual(messages.status_code, 200)
         self.assertIn(b"A community idea", messages.data)
         self.assertIn(b"Casey Member", messages.data)
         self.assertIn(b"Could we host a local maker event?", messages.data)
+
+    def test_weekly_booking_analytics_counts_bookings_on_their_weekday(self):
+        today = date.today()
+        with self.app.app_context():
+            get_db().execute(
+                "UPDATE bookings SET created_at = ? WHERE id = 1",
+                (f"{today.isoformat()} 12:00:00",),
+            )
+            get_db().commit()
+            weekly_bookings = get_weekly_booking_analytics()
+
+        self.assertEqual(len(weekly_bookings), 7)
+        self.assertEqual(sum(day["count"] for day in weekly_bookings), 1)
+        self.assertEqual(weekly_bookings[today.weekday()]["count"], 1)
 
     def test_booking_management_deletes_booking_and_invalidates_ticket(self):
         with self.app.app_context():

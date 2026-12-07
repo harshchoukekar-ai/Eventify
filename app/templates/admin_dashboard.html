@@ -1,118 +1,277 @@
 {% extends "admin_base.html" %}
 
 {% block title %}Dashboard | Eventify Admin{% endblock %}
+{% block body_class %} admin-dashboard-page{% endblock %}
 
 {% block content %}
-    <section class="admin-welcome">
-        <div>
-            <span class="section-eyebrow">YOUR EVENT SPACE</span>
-            <h1>Dashboard<span>.</span></h1>
-            <p>Here’s what’s happening with Eventify.</p>
-        </div>
-        <a class="hero__button" href="{{ url_for('admin.add_event') }}">＋ Add event</a>
-    </section>
-
-    <section class="admin-stats" aria-label="Dashboard statistics">
-        <article class="admin-stat">
-            <span class="admin-stat__icon">✳</span>
-            <span class="admin-stat__label">Total events</span>
-            <strong>{{ stats["total_events"] }}</strong>
-        </article>
-        <article class="admin-stat">
-            <span class="admin-stat__icon">♡</span>
-            <span class="admin-stat__label">Total bookings</span>
-            <strong>{{ stats["total_bookings"] }}</strong>
-        </article>
-        <article class="admin-stat">
-            <span class="admin-stat__icon">♙</span>
-            <span class="admin-stat__label">Registered users</span>
-            <strong>{{ stats["total_customers"] }}</strong>
-        </article>
-        <article class="admin-stat">
-            <span class="admin-stat__icon">₹</span>
-            <span class="admin-stat__label">Ticket revenue</span>
-            <strong>₹{{ "%.2f"|format(stats["total_revenue"]|float) }}</strong>
-        </article>
-        <article class="admin-stat">
-            <span class="admin-stat__icon">✉</span>
-            <span class="admin-stat__label">Contact messages</span>
-            <strong>{{ stats["total_contact_messages"] }}</strong>
-        </article>
-    </section>
-
-    <section class="admin-panel admin-analytics" aria-labelledby="analytics-title">
-        <div class="admin-section-heading">
-            <div>
-                <span class="section-eyebrow">THE RHYTHM OF YOUR EVENTS</span>
-                <h2 id="analytics-title">Booking activity<span>.</span></h2>
-            </div>
-            <span class="admin-chart__legend"><i aria-hidden="true"></i> Bookings</span>
-        </div>
-        <div class="admin-chart" role="img" aria-label="Bookings by month for the most recent six months">
-            {% for month in monthly_bookings %}
-                <div class="admin-chart__column" aria-hidden="true">
-                    <span class="admin-chart__value">{{ month.count }}</span>
-                    <div class="admin-chart__track">
-                        <span class="admin-chart__bar" style="height: {{ month.height }}%"></span>
-                    </div>
-                    <span class="admin-chart__month">{{ month.label }}</span>
+    <div class="dashboard-app">
+        <aside class="dashboard-sidebar" aria-label="Admin sidebar">
+            <a class="dashboard-brand" href="{{ url_for('admin.dashboard') }}" aria-label="Eventify dashboard">
+                <span aria-hidden="true">E</span>
+            </a>
+            <nav class="dashboard-nav" aria-label="Admin navigation">
+                <a class="dashboard-nav__link is-active" href="{{ url_for('admin.dashboard') }}" aria-label="Dashboard" title="Dashboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                </a>
+                <a class="dashboard-nav__link" href="{{ url_for('admin.bookings') }}" aria-label="Bookings" title="Bookings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2m-7 3h2"/></svg>
+                </a>
+                <a class="dashboard-nav__link" href="{{ url_for('admin.add_event') }}" aria-label="Add event" title="Add event">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
+                </a>
+                <a class="dashboard-nav__link" href="{{ url_for('admin.contact_messages') }}" aria-label="Messages" title="Messages">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M7 10h10m-10 4h7"/></svg>
+                </a>
+            </nav>
+            <div class="dashboard-sidebar__bottom">
+                <a class="dashboard-nav__link" href="{{ url_for('main.home') }}" aria-label="View website" title="View website">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></svg>
+                </a>
+                {% if session.get("admin_authenticated") %}
+                    <form method="post" action="{{ url_for('admin.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="dashboard-nav__link" type="submit" aria-label="Log out" title="Log out">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-4 4-4-4-4m4 4H9"/></svg>
+                        </button>
+                    </form>
+                {% endif %}
+                <div class="dashboard-profile" aria-label="Administrator profile">
+                    <span class="dashboard-profile__avatar" aria-hidden="true">A</span>
+                    <span class="dashboard-profile__label">Admin</span>
                 </div>
-            {% endfor %}
-        </div>
-    </section>
-
-    <section class="admin-panel">
-        <div class="admin-section-heading">
-            <div>
-                <span class="section-eyebrow">YOUR LINEUP</span>
-                <h2>All events<span>.</span></h2>
             </div>
-            <div class="admin-panel__links">
-                <a class="text-link" href="{{ url_for('admin.contact_messages') }}">View messages <span aria-hidden="true">↗</span></a>
-                <a class="text-link" href="{{ url_for('admin.bookings') }}">View all bookings <span aria-hidden="true">↗</span></a>
-            </div>
-        </div>
+        </aside>
 
-        {% if events %}
-            <div class="admin-table-wrap">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Event</th>
-                            <th>Date &amp; time</th>
-                            <th>Venue</th>
-                            <th>Price</th>
-                            <th>Bookings</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for event in events %}
-                            <tr>
-                                <td><strong>{{ event["title"] }}</strong></td>
-                                <td>{{ event["event_date"] }}<span class="admin-table__sub">{{ event["event_time"] }}</span></td>
-                                <td>{{ event["location"] }}</td>
-                                <td>{% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}</td>
-                                <td>{{ event["booking_count"] }}</td>
-                                <td>
-                                    <div class="admin-actions">
-                                        <a class="admin-action-link" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">Edit</a>
-                                        <form method="post" action="{{ url_for('admin.remove_event', event_id=event['id']) }}" onsubmit="return confirm('Delete this event and its associated bookings? This cannot be undone.');">
-                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                            <button class="admin-action-link admin-action-link--danger" type="submit">Delete</button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
+        <div class="dashboard-content">
+            <header class="dashboard-heading">
+                <div>
+                    <span class="dashboard-eyebrow">YOUR EVENT SPACE</span>
+                    <h1>Dashboard<span>.</span></h1>
+                    <p>Your events, bookings, and community at a glance.</p>
+                </div>
+                <a class="dashboard-add-button" href="{{ url_for('admin.add_event') }}"><span aria-hidden="true">+</span> Add event</a>
+            </header>
+
+            <section class="dashboard-stats" aria-label="Dashboard statistics">
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat__icon dashboard-stat__icon--yellow" aria-hidden="true">✦</span>
+                    <span class="dashboard-stat__label">Total events</span>
+                    <strong>{{ stats["total_events"] }}</strong>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat__icon dashboard-stat__icon--pink" aria-hidden="true">♡</span>
+                    <span class="dashboard-stat__label">Total bookings</span>
+                    <strong>{{ stats["total_bookings"] }}</strong>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat__icon dashboard-stat__icon--cream" aria-hidden="true">♙</span>
+                    <span class="dashboard-stat__label">Registered users</span>
+                    <strong>{{ stats["total_customers"] }}</strong>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat__icon dashboard-stat__icon--yellow" aria-hidden="true">₹</span>
+                    <span class="dashboard-stat__label">Ticket revenue</span>
+                    <strong>&#8377;{{ "%.2f"|format(stats["total_revenue"]|float) }}</strong>
+                </article>
+                <article class="dashboard-stat">
+                    <span class="dashboard-stat__icon dashboard-stat__icon--pink" aria-hidden="true">✉</span>
+                    <span class="dashboard-stat__label">Contact messages</span>
+                    <strong>{{ stats["total_contact_messages"] }}</strong>
+                </article>
+            </section>
+
+            <div class="dashboard-primary-grid">
+                <div class="dashboard-left-column">
+                    <section class="dashboard-calendar-card" aria-labelledby="calendar-title">
+                        <div class="dashboard-card-heading">
+                            <div class="dashboard-calendar-mark" aria-hidden="true">✦</div>
+                            <div>
+                                <span class="dashboard-card-kicker">PLAN YOUR MONTH</span>
+                                <h2 id="calendar-title">Calendar</h2>
+                            </div>
+                            <span class="dashboard-calendar-month">{{ calendar_month }}</span>
+                        </div>
+                        <div class="dashboard-calendar-grid" role="grid" aria-label="Calendar for {{ calendar_month }}">
+                            {% for weekday in ["M", "T", "W", "T", "F", "S", "S"] %}
+                                <span class="dashboard-calendar-weekday" role="columnheader">{{ weekday }}</span>
+                            {% endfor %}
+                            {% for week in calendar_weeks %}
+                                {% for day in week %}
+                                    {% if day %}
+                                        <span class="dashboard-calendar-day{% if day == today_day %} is-today{% endif %}" role="gridcell"{% if day == today_day %} aria-current="date"{% endif %}>{{ day }}</span>
+                                    {% else %}
+                                        <span class="dashboard-calendar-day is-empty" aria-hidden="true"></span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                        <div class="dashboard-calendar-footer">
+                            <span aria-hidden="true">←</span>
+                            <strong>{{ calendar_month }}</strong>
+                            <span aria-hidden="true">→</span>
+                        </div>
+                    </section>
+
+                    <section class="dashboard-reminder-card" aria-label="Event reminder">
+                        <span class="dashboard-reminder-time">{% if weekly_events %}THIS WEEK{% else %}YOUR NEXT STEP{% endif %}</span>
+                        {% if weekly_events %}
+                            <h2>Coming up: {{ weekly_events[0]["title"] }}</h2>
+                            <p>{{ weekly_events[0]["event_date"] }} at {{ weekly_events[0]["event_time"] }} · {{ weekly_events[0]["location"] }}</p>
+                        {% else %}
+                            <h2>Make room for something memorable.</h2>
+                            <p>Create an event and it will appear in your schedule here.</p>
+                        {% endif %}
+                        <a href="{{ url_for('admin.add_event') }}">Plan an event <span aria-hidden="true">↗</span></a>
+                        <span class="dashboard-reminder-spark" aria-hidden="true">✳</span>
+                    </section>
+                </div>
+
+                <section class="dashboard-schedule-card" aria-labelledby="schedule-title">
+                    <div class="dashboard-schedule-heading">
+                        <div>
+                            <span class="dashboard-card-kicker">YOUR LINEUP</span>
+                            <h2 id="schedule-title">Weekly schedule</h2>
+                        </div>
+                        <span class="dashboard-week-label">{{ week_label }}</span>
+                    </div>
+                    <div class="dashboard-week-grid">
+                        {% for day in week_days %}
+                            <article class="dashboard-week-day{% if day.isoformat() == today_iso %} is-today{% endif %}">
+                                <header>
+                                    <span>{{ day.strftime("%a") }}</span>
+                                    <strong>{{ day.day }}</strong>
+                                </header>
+                                <div class="dashboard-week-day__events">
+                                    {% for event in weekly_events if event["event_date"] == day.isoformat() %}
+                                        <a class="dashboard-event-chip" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">
+                                            <span>{{ event["event_time"] }}</span>
+                                            <strong>{{ event["title"] }}</strong>
+                                            <small>{{ event["location"] }}</small>
+                                        </a>
+                                    {% else %}
+                                        <span class="dashboard-no-event" aria-label="No events scheduled">—</span>
+                                    {% endfor %}
+                                </div>
+                            </article>
                         {% endfor %}
-                    </tbody>
-                </table>
+                    </div>
+                    {% if not weekly_events %}
+                        <p class="dashboard-schedule-empty">No events scheduled this week yet. <a href="{{ url_for('admin.add_event') }}">Add one</a></p>
+                    {% endif %}
+                    <div class="dashboard-schedule-footer">
+                        <span><i aria-hidden="true"></i> Events from your lineup</span>
+                        <a href="#events">Manage events <span aria-hidden="true">↗</span></a>
+                    </div>
+                </section>
             </div>
-        {% else %}
-            <div class="empty-state">
-                <h3>No events yet</h3>
-                <p>Add your first event to get started.</p>
+
+            <div class="dashboard-lower-grid">
+                <section class="dashboard-categories-card" aria-labelledby="categories-title">
+                    <div class="dashboard-lower-heading">
+                        <div>
+                            <span class="dashboard-card-kicker">QUICK OVERVIEW</span>
+                            <h2 id="categories-title">Categories</h2>
+                        </div>
+                        <span class="dashboard-heading-mark" aria-hidden="true">⌄</span>
+                    </div>
+                    <a class="dashboard-category-row" href="#events">
+                        <span class="dashboard-category-check is-checked" aria-hidden="true">✓</span>
+                        <span>Events</span><strong>{{ stats["total_events"] }}</strong>
+                    </a>
+                    <a class="dashboard-category-row" href="{{ url_for('admin.bookings') }}">
+                        <span class="dashboard-category-check is-checked" aria-hidden="true">✓</span>
+                        <span>Bookings</span><strong>{{ stats["total_bookings"] }}</strong>
+                    </a>
+                    <a class="dashboard-category-row" href="{{ url_for('admin.contact_messages') }}">
+                        <span class="dashboard-category-check" aria-hidden="true"></span>
+                        <span>Messages</span><strong>{{ stats["total_contact_messages"] }}</strong>
+                    </a>
+                    <a class="dashboard-category-row" href="{{ url_for('admin.bookings') }}">
+                        <span class="dashboard-category-check" aria-hidden="true"></span>
+                        <span>Community</span><strong>{{ stats["total_customers"] }}</strong>
+                    </a>
+                    <a class="dashboard-category-add" href="{{ url_for('admin.add_event') }}"><span aria-hidden="true">+</span> Add another event</a>
+                </section>
+
+                <section class="dashboard-analytics-card" aria-labelledby="weekly-analytics-title">
+                    <div class="dashboard-lower-heading dashboard-analytics-heading">
+                        <div>
+                            <span class="dashboard-card-kicker">A LOOK AT YOUR MOMENTUM</span>
+                            <h2 id="weekly-analytics-title">Weekly productivity overview</h2>
+                        </div>
+                        <span class="dashboard-week-label">Bookings this week</span>
+                    </div>
+                    <div class="dashboard-weekly-chart" role="img" aria-label="Bookings by day for the current week">
+                        {% for day in weekly_bookings %}
+                            <div class="dashboard-weekly-chart__column" aria-hidden="true">
+                                <span class="dashboard-weekly-chart__value">{{ day.count }}</span>
+                                <div class="dashboard-weekly-chart__track"><span style="height: {{ day.height }}%"></span></div>
+                                <span class="dashboard-weekly-chart__label">{{ day.label }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <details class="dashboard-history">
+                        <summary>Booking activity · six-month history</summary>
+                        <div class="admin-chart" role="img" aria-label="Bookings by month for the most recent six months">
+                            {% for month in monthly_bookings %}
+                                <div class="admin-chart__column" aria-hidden="true">
+                                    <span class="admin-chart__value">{{ month.count }}</span>
+                                    <div class="admin-chart__track"><span class="admin-chart__bar" style="height: {{ month.height }}%"></span></div>
+                                    <span class="admin-chart__month">{{ month.label }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </section>
             </div>
-        {% endif %}
-    </section>
+
+            <section class="dashboard-events-panel" id="events" aria-labelledby="events-title">
+                <div class="dashboard-events-heading">
+                    <div>
+                        <span class="dashboard-card-kicker">YOUR LINEUP</span>
+                        <h2 id="events-title">All events</h2>
+                    </div>
+                    <div class="admin-panel__links">
+                        <a class="text-link" href="{{ url_for('admin.contact_messages') }}">View messages <span aria-hidden="true">↗</span></a>
+                        <a class="text-link" href="{{ url_for('admin.bookings') }}">View all bookings <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+                {% if events %}
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr><th>Event</th><th>Date &amp; time</th><th>Venue</th><th>Price</th><th>Bookings</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for event in events %}
+                                    <tr>
+                                        <td><strong>{{ event["title"] }}</strong></td>
+                                        <td>{{ event["event_date"] }}<span class="admin-table__sub">{{ event["event_time"] }}</span></td>
+                                        <td>{{ event["location"] }}</td>
+                                        <td>{% if event["price"]|float == 0 %}Free{% else %}&#8377;{{ "%.2f"|format(event["price"]|float) }}{% endif %}</td>
+                                        <td>{{ event["booking_count"] }}</td>
+                                        <td>
+                                            <div class="admin-actions">
+                                                <a class="admin-action-link" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">Edit</a>
+                                                <form method="post" action="{{ url_for('admin.remove_event', event_id=event['id']) }}" onsubmit="return confirm('Delete this event and its associated bookings? This cannot be undone.');">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button class="admin-action-link admin-action-link--danger" type="submit">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="dashboard-events-empty">
+                        <h3>No events yet</h3>
+                        <p>Add your first event to get started.</p>
+                        <a href="{{ url_for('admin.add_event') }}">Create an event</a>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
 {% endblock %}

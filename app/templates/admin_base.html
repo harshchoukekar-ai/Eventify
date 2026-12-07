@@ -6,7 +6,7 @@
     <title>{% block title %}Eventify Admin{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body class="admin-page">
+<body class="admin-page{% block body_class %}{% endblock %}">
     <header class="admin-header">
         <a class="brand" href="{{ url_for('admin.dashboard') }}">
             <span class="brand__icon" aria-hidden="true">E</span>

@@ -1,6 +1,7 @@
 """Application routes."""
 
-from datetime import date, time
+import calendar as month_calendar
+from datetime import date, time, timedelta
 import base64
 from functools import wraps
 from html import escape
@@ -54,6 +55,7 @@ from .models import (
     get_event,
     get_events,
     get_monthly_booking_analytics,
+    get_weekly_booking_analytics,
     redeem_ticket,
     update_event,
 )
@@ -686,11 +688,27 @@ def logout():
 @admin.route("/")
 def dashboard():
     """Show database statistics and all current events."""
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    week_days = [week_start + timedelta(days=offset) for offset in range(7)]
+    events = get_admin_events()
+    week_dates = {day.isoformat() for day in week_days}
     return render_template(
         "admin_dashboard.html",
         stats=get_dashboard_stats(),
-        events=get_admin_events(),
+        events=events,
+        weekly_events=[event for event in events if event["event_date"] in week_dates],
         monthly_bookings=get_monthly_booking_analytics(),
+        weekly_bookings=get_weekly_booking_analytics(),
+        calendar_month=today.strftime("%B %Y"),
+        calendar_weeks=month_calendar.monthcalendar(today.year, today.month),
+        today_day=today.day,
+        today_iso=today.isoformat(),
+        week_days=week_days,
+        week_label=(
+            f"{week_days[0].strftime('%b')} {week_days[0].day} - "
+            f"{week_days[-1].strftime('%b')} {week_days[-1].day}"
+        ),
     )
 
 
