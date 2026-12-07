@@ -45,6 +45,22 @@ class BookingValidationTests(unittest.TestCase):
         self.assertIn(b"valid name", response.data)
         self.assertNotIn(b"valid email address", response.data)
 
+    def test_homepage_event_discovery_links_to_existing_event_and_booking_flow(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'class="public-homepage"', response.data)
+        self.assertIn(b'id="event-search"', response.data)
+        self.assertIn(
+            b'data-search="Test Event A test event Test Venue 2027-01-01"',
+            response.data,
+        )
+        self.assertIn(b'href="/events/1"', response.data)
+
+        event_details = self.client.get("/events/1")
+        self.assertEqual(event_details.status_code, 200)
+        self.assertIn(b'href="/events/1/book"', event_details.data)
+
 
 if __name__ == "__main__":
     unittest.main()

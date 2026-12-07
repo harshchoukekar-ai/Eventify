@@ -7,7 +7,7 @@
     <title>Eventify | Find your next great experience</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="public-homepage">
     <header class="site-header">
         <nav class="navbar" aria-label="Main navigation">
             <a class="brand" href="{{ url_for('main.home') }}" aria-label="Eventify home">
@@ -97,7 +97,7 @@
                                         alt="{{ event['title'] }}"
                                         loading="lazy"
                                     >
-                                    <span class="event-card__category">
+                                    <span class="event-card__category{% if event['event_date'] > today %} is-upcoming{% elif event['event_date'] == today %} is-today{% else %} is-past{% endif %}">
                                         {% if event["event_date"] > today %}
                                             UPCOMING
                                         {% elif event["event_date"] == today %}

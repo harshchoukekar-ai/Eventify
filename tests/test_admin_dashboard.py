@@ -82,6 +82,25 @@ class AdminDashboardTests(unittest.TestCase):
         self.assertEqual(self.client.get("/admin/messages").status_code, 302)
         self.assertEqual(self.client.get("/admin/bookings/1").status_code, 302)
         self.assertEqual(self.client.get("/events/create").status_code, 302)
+
+    def test_authenticated_admin_pages_share_the_admin_sidebar(self):
+        self._login()
+        admin_pages = (
+            "/admin/",
+            "/admin/dashboard",
+            "/admin/events/new",
+            "/admin/events/1/edit",
+            "/admin/bookings",
+            "/admin/bookings/1",
+            "/admin/messages",
+            "/admin/tickets/verify/unrecognized-ticket",
+        )
+
+        for path in admin_pages:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'<aside class="dashboard-sidebar"', response.data)
         self.assertEqual(self.client.get("/admin/register").status_code, 404)
 
         response = self.client.post(
