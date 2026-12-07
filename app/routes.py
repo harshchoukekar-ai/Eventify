@@ -265,6 +265,12 @@ def home():
     )
 
 
+@main.route("/about")
+def about():
+    """Display information about Eventify."""
+    return render_template("about.html")
+
+
 @main.route("/register", methods=["GET", "POST"])
 def register():
     """Register a customer account and sign the customer in."""

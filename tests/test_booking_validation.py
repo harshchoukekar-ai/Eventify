@@ -59,7 +59,26 @@ class BookingValidationTests(unittest.TestCase):
 
         event_details = self.client.get("/events/1")
         self.assertEqual(event_details.status_code, 200)
+        self.assertIn(b"Test Event", event_details.data)
+        self.assertIn(b"A test event", event_details.data)
+        self.assertIn(b"2027-01-01", event_details.data)
+        self.assertIn(b"12:00", event_details.data)
+        self.assertIn(b"Test Venue", event_details.data)
+        self.assertIn(b"Free", event_details.data)
+        self.assertIn(b'data-fallback="/static/images/event-1.svg"', event_details.data)
         self.assertIn(b'href="/events/1/book"', event_details.data)
+
+        booking_page = self.client.get("/events/1/book")
+        self.assertEqual(booking_page.status_code, 200)
+        self.assertIn(b"booking-event-panel", booking_page.data)
+        self.assertIn(b"Test Event", booking_page.data)
+        self.assertIn(b"A test event", booking_page.data)
+        self.assertIn(b"2027-01-01", booking_page.data)
+        self.assertIn(b"12:00", booking_page.data)
+        self.assertIn(b"Test Venue", booking_page.data)
+        self.assertIn(b"Free", booking_page.data)
+        self.assertIn(b"Confirm Booking", booking_page.data)
+        self.assertIn(b'href="/events/1"', booking_page.data)
 
 
 if __name__ == "__main__":

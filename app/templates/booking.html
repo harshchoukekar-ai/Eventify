@@ -1,72 +1,120 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book {{ event["title"] }} | Eventify</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <main class="page">
-        <section class="form-card">
-            <a class="back-link" href="{{ url_for('main.event_details', event_id=event['id']) }}">← Back to Event Details</a>
-            <span class="hero__badge">Reserve your spot</span>
-            <h1>Book {{ event["title"] }}</h1>
-            <div class="booking-summary">
-                <strong>{{ event["event_date"] }} at {{ event["event_time"] }}</strong><br>
-                {{ event["location"] }} ·
-                {% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}
-            </div>
+{% extends "customer_base.html" %}
 
-            {% if error %}
-                <div class="form-error" role="alert">{{ error }}</div>
-            {% endif %}
+{% block title %}Book {{ event["title"] }} | Eventify{% endblock %}
+{% block body_class %}public-homepage event-booking-page{% endblock %}
 
-            <form method="post" class="event-form">
-                <div class="form-field">
-                    <label for="name">Full name</label>
-                    <input
-                        id="name"
-                        name="name"
-                        type="text"
-                        maxlength="100"
-                        autocomplete="name"
-                        value="{{ form_data.name }}"
-                        {% if customer %}readonly aria-readonly="true"{% endif %}
-                        required
-                    >
+{% block content %}
+    <div class="booking-page-shell">
+        <a class="booking-page__back" href="{{ url_for('main.event_details', event_id=event['id']) }}">
+            <span aria-hidden="true">←</span> Back to event details
+        </a>
+
+        <div class="booking-layout">
+            <section class="booking-event-panel" aria-labelledby="booking-event-title">
+                <div class="booking-event-panel__kicker">
+                    <span class="booking-event-panel__mark" aria-hidden="true">✦</span>
+                    <span>YOUR EVENT</span>
+                </div>
+                <h1 id="booking-event-title">{{ event["title"] }}</h1>
+                <p class="booking-event-panel__description">{{ event["description"] }}</p>
+
+                <dl class="booking-event-facts">
+                    <div class="booking-event-fact">
+                        <span aria-hidden="true">▦</span>
+                        <div>
+                            <dt>Date</dt>
+                            <dd><time datetime="{{ event['event_date'] }}">{{ event["event_date"] }}</time></dd>
+                        </div>
+                    </div>
+                    <div class="booking-event-fact">
+                        <span aria-hidden="true">◷</span>
+                        <div>
+                            <dt>Time</dt>
+                            <dd><time>{{ event["event_time"] }}</time></dd>
+                        </div>
+                    </div>
+                    <div class="booking-event-fact booking-event-fact--venue">
+                        <span aria-hidden="true">⌖</span>
+                        <div>
+                            <dt>Venue</dt>
+                            <dd>{{ event["location"] }}</dd>
+                        </div>
+                    </div>
+                </dl>
+
+                <div class="booking-event-price">
+                    <span class="booking-event-price__icon" aria-hidden="true">₹</span>
+                    <div>
+                        <span>Ticket price</span>
+                        <strong>{% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}</strong>
+                    </div>
                 </div>
 
-                <div class="form-field">
-                    <label for="email">Email address</label>
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        maxlength="254"
-                        autocomplete="email"
-                        value="{{ form_data.email }}"
-                        {% if customer %}readonly aria-readonly="true"{% endif %}
-                        required
-                    >
-                </div>
+                <a class="booking-event-panel__details" href="{{ url_for('main.event_details', event_id=event['id']) }}">
+                    View event details <span aria-hidden="true">↗</span>
+                </a>
+            </section>
 
-                <div class="form-field">
-                    <label for="phone">Phone number</label>
-                    <input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        maxlength="30"
-                        autocomplete="tel"
-                        value="{{ form_data.phone }}"
-                        required
-                    >
-                </div>
+            <section class="booking-form-panel" aria-labelledby="booking-form-title">
+                <span class="booking-form-panel__eyebrow">ONE GOOD PLAN AWAY</span>
+                <h2 id="booking-form-title">Reserve your spot</h2>
+                <p class="booking-form-panel__intro">Add your details below to book this event.</p>
 
-                <button type="submit" class="hero__button">Confirm Booking</button>
-            </form>
-        </section>
-    </main>
-</body>
-</html>
+                {% if customer %}
+                    <p class="booking-account-note">Your name and email are filled from your account.</p>
+                {% endif %}
+
+                {% if error %}
+                    <div class="form-error booking-form-error" role="alert">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" class="event-form booking-form">
+                    <div class="form-field">
+                        <label for="name">Full name</label>
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            maxlength="100"
+                            autocomplete="name"
+                            value="{{ form_data.name }}"
+                            {% if customer %}readonly aria-readonly="true"{% endif %}
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="email">Email address</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            maxlength="254"
+                            autocomplete="email"
+                            value="{{ form_data.email }}"
+                            {% if customer %}readonly aria-readonly="true"{% endif %}
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="phone">Phone number</label>
+                        <input
+                            id="phone"
+                            name="phone"
+                            type="tel"
+                            maxlength="30"
+                            autocomplete="tel"
+                            value="{{ form_data.phone }}"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="booking-submit">Confirm Booking <span aria-hidden="true">↗</span></button>
+                </form>
+
+                <p class="booking-form-panel__footnote">Please double-check your contact details before confirming.</p>
+            </section>
+        </div>
+    </div>
+{% endblock %}

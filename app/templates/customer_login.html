@@ -1,9 +1,11 @@
 {% extends "customer_base.html" %}
 
 {% block title %}Customer login | Eventify{% endblock %}
+{% block body_class %}public-homepage customer-auth-page customer-login-page{% endblock %}
 
 {% block content %}
     <section class="customer-auth-card">
+        <span class="customer-auth-card__mark" aria-hidden="true">✦</span>
         <span class="section-eyebrow">GOOD TO SEE YOU AGAIN</span>
         <h1>Welcome <em>back.</em></h1>
         <p class="customer-auth-card__intro">Log in to pick up where your next great plan begins.</p>

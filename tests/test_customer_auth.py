@@ -63,6 +63,21 @@ class CustomerAuthenticationTests(unittest.TestCase):
             },
         )
 
+    def test_auth_pages_use_shared_theme_and_link_to_each_other(self):
+        login_page = self.client.get("/login")
+        self.assertIn(
+            b'class="public-homepage customer-auth-page customer-login-page"',
+            login_page.data,
+        )
+        self.assertIn(b'href="/register">Create an account</a>', login_page.data)
+
+        register_page = self.client.get("/register")
+        self.assertIn(
+            b'class="public-homepage customer-auth-page customer-register-page"',
+            register_page.data,
+        )
+        self.assertIn(b'href="/login">Log in</a>', register_page.data)
+
     def test_registration_hashes_password_and_rejects_duplicate_email(self):
         response = self._register()
         self.assertEqual(response.status_code, 302)

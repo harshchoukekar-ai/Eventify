@@ -1,9 +1,11 @@
 {% extends "customer_base.html" %}
 
 {% block title %}Create your account | Eventify{% endblock %}
+{% block body_class %}public-homepage customer-auth-page customer-register-page{% endblock %}
 
 {% block content %}
     <section class="customer-auth-card">
+        <span class="customer-auth-card__mark" aria-hidden="true">✦</span>
         <span class="section-eyebrow">YOUR EVENTIFY ACCOUNT</span>
         <h1>Make it <em>yours.</em></h1>
         <p class="customer-auth-card__intro">Create an account to keep your event plans together.</p>

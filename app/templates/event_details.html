@@ -1,49 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ event["title"] }} | Eventify</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <main class="page">
-        <section class="form-card event-details-card">
-            <a class="back-link" href="{{ url_for('main.home') }}">← Back to Events</a>
-            <img
-                class="event-details__image"
-                src="{{ event['image_url'] or url_for('static', filename='images/event-1.svg') }}"
-                data-fallback="{{ url_for('static', filename='images/event-1.svg') }}"
-                alt="{{ event['title'] }}"
-            >
-            <span class="hero__badge">Event Details</span>
-            <h1>{{ event["title"] }}</h1>
-            <p class="event-details__description">{{ event["description"] }}</p>
+{% extends "customer_base.html" %}
 
-            <div class="event-details__facts">
-                <div class="event-details__fact">
-                    <strong>Date</strong>
-                    <span>{{ event["event_date"] }}</span>
+{% block title %}{{ event["title"] }} | Eventify{% endblock %}
+{% block body_class %}public-homepage event-details-page{% endblock %}
+
+{% block content %}
+    <div class="event-details-layout">
+        <a class="event-details__back" href="{{ url_for('main.home') }}">
+            <span aria-hidden="true">←</span> Back to all events
+        </a>
+
+        <article class="event-details-card">
+            <div class="event-details__visual">
+                <img
+                    class="event-details__image"
+                    src="{{ event['image_url'] or url_for('static', filename='images/event-1.svg') }}"
+                    data-fallback="{{ url_for('static', filename='images/event-1.svg') }}"
+                    alt="{{ event['title'] }}"
+                >
+                <div class="event-details__image-overlay">
+                    <span class="event-details__eyebrow">EVENT DETAILS</span>
+                    <h1>{{ event["title"] }}</h1>
                 </div>
-                <div class="event-details__fact">
-                    <strong>Time</strong>
-                    <span>{{ event["event_time"] }}</span>
-                </div>
-                <div class="event-details__fact">
-                    <strong>Venue</strong>
-                    <span>{{ event["location"] }}</span>
-                </div>
-                <div class="event-details__fact">
-                    <strong>Ticket price</strong>
-                    <span>{% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}</span>
-                </div>
+                <span class="event-details__image-mark" aria-hidden="true">✦</span>
             </div>
 
-            <a class="hero__button" href="{{ url_for('main.book_event', event_id=event['id']) }}">
-                Book Now
-            </a>
-        </section>
-    </main>
-    <script src="{{ url_for('static', filename='js/events.js') }}" defer></script>
-</body>
-</html>
+            <div class="event-details__content">
+                <span class="event-details__eyebrow">MAKE A MOMENT OF IT</span>
+                <p class="event-details__description">{{ event["description"] }}</p>
+
+                <dl class="event-details__facts">
+                    <div class="event-details__fact">
+                        <span class="event-details__fact-icon" aria-hidden="true">▦</span>
+                        <div>
+                            <dt>Date</dt>
+                            <dd><time datetime="{{ event['event_date'] }}">{{ event["event_date"] }}</time></dd>
+                        </div>
+                    </div>
+                    <div class="event-details__fact">
+                        <span class="event-details__fact-icon" aria-hidden="true">◷</span>
+                        <div>
+                            <dt>Time</dt>
+                            <dd><time>{{ event["event_time"] }}</time></dd>
+                        </div>
+                    </div>
+                    <div class="event-details__fact">
+                        <span class="event-details__fact-icon" aria-hidden="true">⌖</span>
+                        <div>
+                            <dt>Venue</dt>
+                            <dd>{{ event["location"] }}</dd>
+                        </div>
+                    </div>
+                    <div class="event-details__fact event-details__fact--price">
+                        <span class="event-details__fact-icon" aria-hidden="true">₹</span>
+                        <div>
+                            <dt>Ticket price</dt>
+                            <dd>{% if event["price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(event["price"]|float) }}{% endif %}</dd>
+                        </div>
+                    </div>
+                </dl>
+
+                <div class="event-details__actions">
+                    <span>Ready for a good day?</span>
+                    <a class="event-details__book-button" href="{{ url_for('main.book_event', event_id=event['id']) }}">
+                        Book Now <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </article>
+    </div>
+{% endblock %}

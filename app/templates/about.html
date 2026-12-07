@@ -1,0 +1,131 @@
+{% extends "customer_base.html" %}
+
+{% block title %}About Eventify | Find your people, make a plan{% endblock %}
+{% block body_class %}public-homepage about-page{% endblock %}
+
+{% block content %}
+    <div class="about-page__shell">
+        <section class="about-hero" aria-labelledby="about-title">
+            <div class="about-hero__copy">
+                <span class="section-eyebrow">ABOUT EVENTIFY</span>
+                <h1 id="about-title">Make more room for <em>together.</em></h1>
+                <p>Good things happen when people come together. Eventify helps you find the moments worth showing up for, and gives organizers a welcoming place to bring them to life.</p>
+                <div class="about-hero__actions">
+                    <a class="about-button" href="{{ url_for('main.home') }}#events">Explore events <span aria-hidden="true">→</span></a>
+                    <a class="about-text-link" href="{{ url_for('main.contact') }}">Say hello <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+            <div class="about-hero__art" aria-hidden="true">
+                <div class="about-hero__halo"></div>
+                <div class="about-hero__spark about-hero__spark--one">✳</div>
+                <div class="about-hero__spark about-hero__spark--two">✦</div>
+                <div class="about-hero__ticket">
+                    <span class="about-hero__ticket-icon">E</span>
+                    <span class="about-hero__ticket-kicker">A LITTLE SOMETHING TO LOOK FORWARD TO</span>
+                    <strong>Your next<br>favorite day.</strong>
+                    <span class="about-hero__ticket-footer">GOOD PLANS START HERE <span>↗</span></span>
+                </div>
+                <div class="about-hero__tag about-hero__tag--discover"><span>✦</span> Discover</div>
+                <div class="about-hero__tag about-hero__tag--gather"><span>♡</span> Gather</div>
+            </div>
+        </section>
+
+        <section class="about-intro" aria-labelledby="about-what-title">
+            <div class="about-intro__heading">
+                <span class="section-eyebrow">WHAT IS EVENTIFY?</span>
+                <h2 id="about-what-title">A simpler way to find your <em>people.</em></h2>
+                <p>Eventify is a place to discover local experiences, share the things you’re planning, and make it easy for others to join in. From the first idea to the ticket in your inbox, the details stay together.</p>
+            </div>
+            <div class="about-steps">
+                <article class="about-step">
+                    <span class="about-step__number">01</span>
+                    <div><h3>Find something good</h3><p>Explore event details, dates, places, and prices in one clear view.</p></div>
+                    <span class="about-step__icon" aria-hidden="true">⌕</span>
+                </article>
+                <article class="about-step">
+                    <span class="about-step__number">02</span>
+                    <div><h3>Make it a plan</h3><p>Book your spot with a straightforward flow and keep your ticket close.</p></div>
+                    <span class="about-step__icon" aria-hidden="true">↗</span>
+                </article>
+                <article class="about-step">
+                    <span class="about-step__number">03</span>
+                    <div><h3>Bring people together</h3><p>Create an event and give your community a reason to show up.</p></div>
+                    <span class="about-step__icon" aria-hidden="true">♡</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-mission" aria-labelledby="about-mission-title">
+            <div class="about-mission__mark" aria-hidden="true">✳</div>
+            <div class="about-mission__copy">
+                <span class="section-eyebrow">OUR MISSION</span>
+                <h2 id="about-mission-title">Make meaningful moments easier to <em>find and share.</em></h2>
+                <p>We believe a great event can turn an ordinary day into a story people carry with them. Our mission is to make those experiences easier to discover, organize, and enjoy together.</p>
+            </div>
+            <span class="about-mission__decoration" aria-hidden="true">E</span>
+        </section>
+
+        <section class="about-features" aria-labelledby="about-features-title">
+            <div class="about-section-heading">
+                <div>
+                    <span class="section-eyebrow">THE EVENTIFY EXPERIENCE</span>
+                    <h2 id="about-features-title">Everything for a great <em>gathering.</em></h2>
+                </div>
+                <p>Useful tools for the curious, the planners, and the people bringing everyone together.</p>
+            </div>
+            <div class="about-feature-grid">
+                <article class="about-feature-card">
+                    <span class="about-feature-card__icon" aria-hidden="true">⌕</span>
+                    <span class="about-feature-card__label">FOR EXPLORERS</span>
+                    <h3>Discover with ease</h3>
+                    <p>Browse event listings and search by the details that matter to your next plan.</p>
+                </article>
+                <article class="about-feature-card">
+                    <span class="about-feature-card__icon about-feature-card__icon--pink" aria-hidden="true">▦</span>
+                    <span class="about-feature-card__label">FOR GUESTS</span>
+                    <h3>Book with confidence</h3>
+                    <p>Review event information, make a reservation, and access your digital ticket.</p>
+                </article>
+                <article class="about-feature-card">
+                    <span class="about-feature-card__icon" aria-hidden="true">✳</span>
+                    <span class="about-feature-card__label">FOR ORGANIZERS</span>
+                    <h3>Bring your idea to life</h3>
+                    <p>Create an event and share the essentials with the people you want to reach.</p>
+                </article>
+                <article class="about-feature-card">
+                    <span class="about-feature-card__icon about-feature-card__icon--pink" aria-hidden="true">✓</span>
+                    <span class="about-feature-card__label">FOR EVERYONE</span>
+                    <h3>Keep plans together</h3>
+                    <p>Event details, bookings, and tickets stay connected in one simple experience.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-why" aria-labelledby="about-why-title">
+            <div class="about-why__visual" aria-hidden="true">
+                <div class="about-why__circle about-why__circle--outer"></div>
+                <div class="about-why__circle about-why__circle--inner">E</div>
+                <span class="about-why__orbit about-why__orbit--one">✦</span>
+                <span class="about-why__orbit about-why__orbit--two">♡</span>
+                <span class="about-why__orbit about-why__orbit--three">✳</span>
+            </div>
+            <div class="about-why__copy">
+                <span class="section-eyebrow">WHY CHOOSE EVENTIFY?</span>
+                <h2 id="about-why-title">Less juggling.<br><em>More living.</em></h2>
+                <ul class="about-why__list">
+                    <li><span aria-hidden="true">✓</span><div><strong>Clear from the start</strong><p>Get the date, time, venue, and ticket price before you book.</p></div></li>
+                    <li><span aria-hidden="true">✓</span><div><strong>A straightforward journey</strong><p>Move from finding an event to keeping your ticket without losing the details.</p></div></li>
+                    <li><span aria-hidden="true">✓</span><div><strong>Made for people, not paperwork</strong><p>Simple tools help organizers focus on the experience they’re creating.</p></div></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="about-cta" aria-labelledby="about-cta-title">
+            <span class="about-cta__spark" aria-hidden="true">✳</span>
+            <span class="section-eyebrow">YOUR NEXT STORY STARTS HERE</span>
+            <h2 id="about-cta-title">There’s a good day <em>out there.</em></h2>
+            <p>Find an event that sounds like you, and make a plan to be there.</p>
+            <a class="about-button" href="{{ url_for('main.home') }}#events">Explore events <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
+{% endblock %}
