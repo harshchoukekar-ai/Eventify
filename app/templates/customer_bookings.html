@@ -1,50 +1,84 @@
 {% extends "customer_base.html" %}
 
 {% block title %}My bookings | Eventify{% endblock %}
+{% block body_class %}public-homepage customer-bookings-page{% endblock %}
 
 {% block content %}
-    <section class="customer-bookings">
-        <div class="customer-bookings__heading">
-            <div>
+    <div class="customer-bookings">
+        <section class="customer-bookings__heading" aria-labelledby="bookings-title">
+            <div class="customer-bookings__heading-copy">
                 <span class="section-eyebrow">YOUR PLANS, ALL IN ONE PLACE</span>
-                <h1>My bookings<span>.</span></h1>
-                <p>Hi {{ customer["name"] }}, here are the events you’ve booked with this account.</p>
+                <h1 id="bookings-title">My bookings<span>.</span></h1>
+                <p>Welcome back, {{ customer["name"] }}. Your next good day starts here.</p>
             </div>
-            <a class="hero__button customer-bookings__browse" href="{{ url_for('main.home') }}#events">
-                Browse events
-            </a>
-        </div>
+            <div class="customer-bookings__heading-actions">
+                <span class="customer-bookings__count">{{ bookings|length }} booking{% if bookings|length != 1 %}s{% endif %}</span>
+                <a class="bookings-button bookings-button--secondary" href="{{ url_for('main.home') }}#events">
+                    Find an event <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
 
         {% if bookings %}
-            <div class="customer-bookings__list">
+            <section class="customer-bookings__list" aria-label="Your bookings">
                 {% for booking in bookings %}
-                    <article class="customer-booking-card">
+                    <article class="customer-booking-card" aria-labelledby="booking-event-{{ booking['id'] }}">
                         <div class="customer-booking-card__top">
-                            <span class="customer-booking-card__id">BOOKING #{{ booking["id"] }}</span>
+                            <span class="customer-booking-card__id"><span aria-hidden="true">✦</span> BOOKING #{{ booking["id"] }}</span>
                             {% if booking["redeemed_at"] %}
                                 <span class="customer-booking-card__status customer-booking-card__status--used">Checked in</span>
                             {% else %}
                                 <span class="customer-booking-card__status">Booked</span>
                             {% endif %}
                         </div>
-                        <h2>{{ booking["event_name"] }}</h2>
+                        <h2 id="booking-event-{{ booking['id'] }}">{{ booking["event_name"] }}</h2>
                         <dl class="customer-booking-card__facts">
-                            <div><dt>Date &amp; time</dt><dd>{{ booking["event_date"] }} at {{ booking["event_time"] }}</dd></div>
-                            <div><dt>Venue</dt><dd>{{ booking["location"] }}</dd></div>
-                            <div><dt>Ticket price</dt><dd>{% if booking["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(booking["ticket_price"]|float) }}{% endif %}</dd></div>
+                            <div class="customer-booking-card__fact">
+                                <span class="customer-booking-card__fact-icon" aria-hidden="true">▦</span>
+                                <div><dt>Date</dt><dd><time datetime="{{ booking['event_date'] }}">{{ booking["event_date"] }}</time></dd></div>
+                            </div>
+                            <div class="customer-booking-card__fact">
+                                <span class="customer-booking-card__fact-icon customer-booking-card__fact-icon--pink" aria-hidden="true">◷</span>
+                                <div><dt>Time</dt><dd><time>{{ booking["event_time"] }}</time></dd></div>
+                            </div>
+                            <div class="customer-booking-card__fact customer-booking-card__fact--venue">
+                                <span class="customer-booking-card__fact-icon customer-booking-card__fact-icon--pink" aria-hidden="true">⌖</span>
+                                <div><dt>Venue</dt><dd>{{ booking["location"] }}</dd></div>
+                            </div>
+                            <div class="customer-booking-card__fact customer-booking-card__fact--price">
+                                <span class="customer-booking-card__fact-icon" aria-hidden="true">₹</span>
+                                <div><dt>Ticket price</dt><dd>{% if booking["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(booking["ticket_price"]|float) }}{% endif %}</dd></div>
+                            </div>
                         </dl>
-                        <a class="text-link" href="{{ url_for('main.event_details', event_id=booking['event_id']) }}">
-                            Event details <span aria-hidden="true">↗</span>
-                        </a>
+                        <div class="customer-booking-card__actions">
+                            {% if booking["ticket_id"] %}
+                                <a class="bookings-button bookings-button--ticket" href="{{ url_for('main.customer_booking_ticket', booking_id=booking['id']) }}">
+                                    View Ticket <span aria-hidden="true">↗</span>
+                                </a>
+                            {% else %}
+                                <span class="bookings-button bookings-button--unavailable" aria-disabled="true">Ticket unavailable</span>
+                            {% endif %}
+                            <a class="customer-booking-card__details" href="{{ url_for('main.event_details', event_id=booking['event_id']) }}">
+                                Event details <span aria-hidden="true">↗</span>
+                            </a>
+                        </div>
                     </article>
                 {% endfor %}
-            </div>
+            </section>
         {% else %}
-            <div class="empty-state customer-bookings__empty">
-                <h2>No bookings yet</h2>
-                <p>When you book an event while signed in, it will appear here.</p>
-                <a class="text-link" href="{{ url_for('main.home') }}#events">Find your next event <span aria-hidden="true">↗</span></a>
-            </div>
+            <section class="customer-bookings__empty" aria-labelledby="bookings-empty-title">
+                <div class="customer-bookings__empty-art" aria-hidden="true">
+                    <span class="customer-bookings__empty-ticket">E</span>
+                    <span class="customer-bookings__empty-spark customer-bookings__empty-spark--one">✳</span>
+                    <span class="customer-bookings__empty-spark customer-bookings__empty-spark--two">✦</span>
+                </div>
+                <span class="section-eyebrow">A LITTLE SOMETHING TO LOOK FORWARD TO</span>
+                <h2 id="bookings-empty-title">No bookings yet</h2>
+                <p>Your next plan is out there. Book an event while signed in, and its details and ticket will be waiting here.</p>
+                <a class="bookings-button bookings-button--ticket" href="{{ url_for('main.home') }}#events">
+                    Explore events <span aria-hidden="true">→</span>
+                </a>
+            </section>
         {% endif %}
-    </section>
+    </div>
 {% endblock %}

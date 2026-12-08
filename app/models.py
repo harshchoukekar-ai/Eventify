@@ -44,7 +44,7 @@ def get_customer_bookings(customer_id):
         "SELECT bookings.id, bookings.name, bookings.email, bookings.phone, "
         "bookings.ticket_price, bookings.created_at, events.title AS event_name, "
         "events.id AS event_id, events.event_date, events.event_time, events.location, "
-        "tickets.redeemed_at "
+        "tickets.id AS ticket_id, tickets.redeemed_at "
         "FROM bookings "
         "JOIN events ON events.id = bookings.event_id "
         "LEFT JOIN tickets ON tickets.booking_id = bookings.id "
@@ -52,6 +52,23 @@ def get_customer_bookings(customer_id):
         "ORDER BY bookings.created_at DESC, bookings.id DESC",
         (customer_id,),
     ).fetchall()
+
+
+def get_customer_ticket(customer_id, booking_id):
+    """Return one ticket only when its booking belongs to the customer."""
+    db = get_db()
+    return db.execute(
+        "SELECT tickets.booking_id, tickets.event_id, "
+        "tickets.created_at AS ticket_created_at, tickets.redeemed_at, "
+        "bookings.name, bookings.email, bookings.phone, bookings.ticket_price, "
+        "bookings.created_at AS booked_at, events.title AS event_name, "
+        "events.event_date, events.event_time, events.location "
+        "FROM tickets "
+        "JOIN bookings ON bookings.id = tickets.booking_id "
+        "JOIN events ON events.id = tickets.event_id "
+        "WHERE bookings.customer_id = ? AND bookings.id = ?",
+        (customer_id, booking_id),
+    ).fetchone()
 
 
 def get_events():
@@ -194,6 +211,23 @@ def get_ticket_by_hash(ticket_hash):
         "JOIN events ON events.id = tickets.event_id "
         "WHERE tickets.token_hash = ?",
         (ticket_hash,),
+    ).fetchone()
+
+
+def get_ticket_by_booking(booking_id, event_id):
+    """Return a ticket by its booking and event identifiers."""
+    db = get_db()
+    return db.execute(
+        "SELECT tickets.booking_id, tickets.event_id, "
+        "tickets.created_at AS ticket_created_at, tickets.redeemed_at, "
+        "bookings.name, bookings.email, bookings.phone, bookings.ticket_price, "
+        "bookings.created_at AS booked_at, events.title AS event_name, "
+        "events.event_date, events.event_time, events.location "
+        "FROM tickets "
+        "JOIN bookings ON bookings.id = tickets.booking_id "
+        "JOIN events ON events.id = tickets.event_id "
+        "WHERE tickets.booking_id = ? AND tickets.event_id = ?",
+        (booking_id, event_id),
     ).fetchone()
 
 

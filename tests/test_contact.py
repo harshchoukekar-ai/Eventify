@@ -39,6 +39,7 @@ class ContactPageTests(unittest.TestCase):
     def test_contact_message_is_saved_and_success_is_shown(self):
         page = self.client.get("/contact")
         self.assertEqual(page.status_code, 200)
+        self.assertIn(b'class="public-homepage contact-theme"', page.data)
         self.assertIn(b"Full name", page.data)
         self.assertIn(b"Subject", page.data)
         response = self.client.post(

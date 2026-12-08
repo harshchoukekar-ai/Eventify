@@ -46,6 +46,8 @@ from .models import (
     get_customer_bookings,
     get_customer_by_email,
     get_customer_by_id,
+    get_customer_ticket,
+    get_ticket_by_booking,
     get_ticket_by_hash,
     get_admin_bookings,
     get_admin_booking,
@@ -59,7 +61,7 @@ from .models import (
     redeem_ticket,
     update_event,
 )
-from .tickets import decode_ticket_code, hash_ticket_code
+from .tickets import create_ticket_code, decode_ticket_code, hash_ticket_code
 
 
 main = Blueprint("main", __name__)
@@ -119,13 +121,15 @@ def customer_required(view):
 
 
 def _find_ticket(ticket_code):
-    """Return a ticket only when its signature and stored hash both match."""
+    """Return a ticket when its signed code identifies an existing ticket."""
     try:
         payload = decode_ticket_code(ticket_code)
     except BadData:
         return None
 
     ticket = get_ticket_by_hash(hash_ticket_code(ticket_code))
+    if ticket is None and payload.get("reissued") is True:
+        ticket = get_ticket_by_booking(payload["booking_id"], payload["event_id"])
     if (
         ticket is None
         or ticket["booking_id"] != payload["booking_id"]
@@ -386,6 +390,27 @@ def my_bookings():
         customer=customer,
         bookings=get_customer_bookings(customer["id"]),
     )
+
+
+@main.route("/my-bookings/<int:booking_id>/ticket")
+@customer_required
+def customer_booking_ticket(booking_id):
+    """Show an authenticated customer's ticket and QR code again."""
+    customer = get_customer_by_id(session.get("customer_id"))
+    if customer is None:
+        session.clear()
+        return redirect(url_for("main.customer_login"))
+
+    ticket = get_customer_ticket(customer["id"], booking_id)
+    if ticket is None:
+        abort(404)
+
+    ticket_code, _ = create_ticket_code(
+        ticket["booking_id"],
+        ticket["event_id"],
+        reissued=True,
+    )
+    return _render_digital_ticket(ticket_code, ticket)
 
 
 @main.route("/contact", methods=["GET", "POST"])

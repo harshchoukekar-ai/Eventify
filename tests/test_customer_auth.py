@@ -207,6 +207,12 @@ class CustomerAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Booking confirmed", response.data)
         self.assertIn(b"Sam Rivera", response.data)
+        original_ticket_match = re.search(
+            rb'href="/tickets/([^/]+)/download"',
+            response.data,
+        )
+        self.assertIsNotNone(original_ticket_match)
+        original_ticket_code = original_ticket_match.group(1).decode()
 
         with self.app.app_context():
             booking = get_db().execute(
@@ -220,6 +226,36 @@ class CustomerAuthenticationTests(unittest.TestCase):
         self.assertIn(b"Community Picnic", my_bookings.data)
         self.assertIn(b"Riverside Park", my_bookings.data)
         self.assertIn(b"BOOKING #1", my_bookings.data)
+        self.assertIn(b"Booked", my_bookings.data)
+        self.assertIn(b'href="/my-bookings/1/ticket"', my_bookings.data)
+        self.assertIn(b"2027-08-12", my_bookings.data)
+        self.assertIn("₹15.00".encode("utf-8"), my_bookings.data)
+
+        reissued_ticket = self.client.get("/my-bookings/1/ticket")
+        self.assertEqual(reissued_ticket.status_code, 200)
+        self.assertIn(b"Community Picnic", reissued_ticket.data)
+        self.assertIn(b"data:image/png;base64,", reissued_ticket.data)
+        reissued_ticket_match = re.search(
+            rb'href="/tickets/([^/]+)/download"',
+            reissued_ticket.data,
+        )
+        self.assertIsNotNone(reissued_ticket_match)
+        reissued_ticket_code = reissued_ticket_match.group(1).decode()
+        self.assertEqual(
+            self.client.get(f"/tickets/{reissued_ticket_code}").status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(f"/tickets/{original_ticket_code}").status_code,
+            200,
+        )
+
+        another_customer = self.app.test_client()
+        self._register(client=another_customer, email="another@example.com")
+        self.assertEqual(
+            another_customer.get("/my-bookings/1/ticket").status_code,
+            404,
+        )
 
     def test_guest_booking_remains_unlinked_to_customer_account(self):
         response = self.app.test_client().post(

@@ -67,9 +67,17 @@ class TicketSystemTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Booking confirmed", response.data)
+        self.assertIn(b'class="ticket-body"', response.data)
+        self.assertIn(b"Avery Taylor", response.data)
         self.assertIn(b"Sunset Sessions", response.data)
+        self.assertIn(b"2027-07-14", response.data)
+        self.assertIn(b"19:30", response.data)
         self.assertIn(b"Riverside Park", response.data)
+        self.assertIn("₹25.00".encode("utf-8"), response.data)
+        self.assertIn(b"SCAN FOR EVENT CHECK-IN", response.data)
         self.assertIn(b"Download ticket as PDF", response.data)
+        self.assertNotIn(b"avery@example.com", response.data)
+        self.assertNotIn(b"+1 555 123 4567", response.data)
 
         image_match = re.search(
             rb'data:image/png;base64,([^"]+)',

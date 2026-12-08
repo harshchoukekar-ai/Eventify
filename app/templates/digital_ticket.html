@@ -4,68 +4,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Your Eventify digital event ticket.">
-    <title>Your E-Ticket | Eventify</title>
+    <title>{{ ticket["event_name"] }} ticket | Eventify</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="ticket-body">
     <header class="ticket-header">
-        <a class="brand" href="{{ url_for('main.home') }}">
+        <a class="brand" href="{{ url_for('main.home') }}" aria-label="Eventify home">
             <span class="brand__icon" aria-hidden="true">E</span>
             Eventify
         </a>
-        <span class="ticket-header__note">YOUR GOOD DAY, LOCKED IN</span>
+        <span class="ticket-header__note"><span aria-hidden="true">✦</span> YOUR GOOD DAY, LOCKED IN</span>
     </header>
 
     <main class="ticket-page">
-        <section class="ticket-confirmed">
+        <section class="ticket-confirmed" aria-labelledby="ticket-confirmation-title">
             <span class="ticket-confirmed__mark" aria-hidden="true">✓</span>
             <div>
                 <span class="section-eyebrow">Booking confirmed</span>
-                <h1>You’re on the list, {{ ticket["name"] }}.</h1>
+                <h1 id="ticket-confirmation-title">You’re on the list, {{ ticket["name"] }}.</h1>
                 <p>Your ticket is ready. Keep the QR code handy for event check-in.</p>
             </div>
         </section>
 
-        <article class="digital-ticket">
+        <article class="digital-ticket" aria-labelledby="ticket-event-title">
             <div class="digital-ticket__details">
-                <span class="section-eyebrow">EVENTIFY E-TICKET</span>
-                <h2>{{ ticket["event_name"] }}</h2>
-                <p class="digital-ticket__date">{{ ticket["event_date"] }} <span aria-hidden="true">·</span> {{ ticket["event_time"] }}</p>
+                <div class="digital-ticket__header">
+                    <span class="digital-ticket__eyebrow">EVENTIFY <span aria-hidden="true">/</span> E-TICKET</span>
+                    <span class="digital-ticket__booking-id">BOOKING #{{ ticket["booking_id"] }}</span>
+                </div>
+                <h2 id="ticket-event-title">{{ ticket["event_name"] }}</h2>
+                <p class="digital-ticket__date">
+                    <span aria-hidden="true">▦</span>
+                    <time datetime="{{ ticket['event_date'] }}">{{ ticket["event_date"] }}</time>
+                    <span aria-hidden="true">·</span>
+                    <time>{{ ticket["event_time"] }}</time>
+                </p>
 
                 <dl class="digital-ticket__facts">
-                    <div>
+                    <div class="digital-ticket__fact">
                         <dt>Attendee</dt>
                         <dd>{{ ticket["name"] }}</dd>
                     </div>
-                    <div>
+                    <div class="digital-ticket__fact">
                         <dt>Venue</dt>
-                        <dd>{{ ticket["location"] }}</dd>
+                        <dd><span aria-hidden="true">⌖</span> {{ ticket["location"] }}</dd>
                     </div>
-                    <div>
+                    <div class="digital-ticket__fact digital-ticket__fact--price">
                         <dt>Ticket price</dt>
                         <dd>{% if ticket["ticket_price"]|float == 0 %}Free{% else %}₹{{ "%.2f"|format(ticket["ticket_price"]|float) }}{% endif %}</dd>
                     </div>
-                    <div>
-                        <dt>Booking ID</dt>
-                        <dd>#{{ ticket["booking_id"] }}</dd>
-                    </div>
                 </dl>
+                <p class="digital-ticket__privacy"><span aria-hidden="true">◇</span> Keep this ticket private. The QR code is for your entry only.</p>
             </div>
 
-            <div class="digital-ticket__qr-panel">
+            <aside class="digital-ticket__qr-panel" aria-label="Ticket QR code and check-in instructions">
+                <span class="digital-ticket__qr-label">SCAN FOR EVENT CHECK-IN</span>
                 <div class="digital-ticket__qr-frame">
-                    <img src="data:image/png;base64,{{ qr_data }}" alt="Unique QR code for booking {{ ticket['booking_id'] }}">
+                    <img
+                        src="data:image/png;base64,{{ qr_data }}"
+                        alt="Secure QR code for ticket booking {{ ticket['booking_id'] }}"
+                    >
                 </div>
-                <span>Show this code at the door</span>
-                <small>One-time entry · Keep your ticket private</small>
-            </div>
+                <strong>Your entry pass</strong>
+                <small>Show this code to event staff at the door.</small>
+            </aside>
         </article>
 
         <div class="ticket-actions">
             <a class="ticket-download" href="{{ url_for('main.download_ticket_pdf', ticket_code=ticket_code) }}">
                 Download ticket as PDF <span aria-hidden="true">↓</span>
             </a>
-            <a class="ticket-back-link" href="{{ url_for('main.home') }}">Back to Eventify</a>
+            {% if session.get("customer_id") %}
+                <a class="ticket-back-link" href="{{ url_for('main.my_bookings') }}">Back to My bookings</a>
+            {% else %}
+                <a class="ticket-back-link" href="{{ url_for('main.home') }}">Back to Eventify</a>
+            {% endif %}
         </div>
     </main>
 </body>

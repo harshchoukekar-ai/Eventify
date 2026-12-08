@@ -10,13 +10,15 @@ from itsdangerous import BadSignature, URLSafeSerializer
 TICKET_SIGNING_SALT = "eventify-e-ticket-v1"
 
 
-def create_ticket_code(booking_id, event_id):
+def create_ticket_code(booking_id, event_id, reissued=False):
     """Create a tamper-resistant ticket code and its database lookup hash."""
     payload = {
         "booking_id": booking_id,
         "event_id": event_id,
         "nonce": secrets.token_urlsafe(32),
     }
+    if reissued:
+        payload["reissued"] = True
     serializer = URLSafeSerializer(
         current_app.config["SECRET_KEY"],
         salt=TICKET_SIGNING_SALT,
@@ -39,6 +41,10 @@ def decode_ticket_code(ticket_code):
         or type(payload.get("event_id")) is not int
         or not isinstance(payload.get("nonce"), str)
         or len(payload["nonce"]) < 32
+        or (
+            "reissued" in payload
+            and type(payload["reissued"]) is not bool
+        )
     ):
         raise BadSignature("Invalid ticket payload.")
     return payload
