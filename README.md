@@ -99,3 +99,4 @@ The admin password is never stored in plaintext. Configure a Werkzeug password h
 Admin forms are CSRF-protected, and public admin registration is not available.
 
 For new bookings, the ticket price is saved at the time of booking. During the migration, older bookings use the event's current ticket price as their default.
+gunicorn
